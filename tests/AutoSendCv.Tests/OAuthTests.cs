@@ -51,14 +51,15 @@ public class OAuthTests
         var request = new HttpRequestMessage(HttpMethod.Get, $"/api/v1/oauth/{provider}/callback?{query}");
         if (cookie is not null) request.Headers.Add("Cookie", cookie);
         var response = await app.Client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.SeeOther, response.StatusCode);
-        var location = response.Headers.Location!;
-        Assert.StartsWith("https://panel.example/#credenciais?", location.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("text/html", response.Content.Headers.ContentType!.MediaType);
+        var page = await response.Content.ReadAsStringAsync();
         Assert.Equal("no-store", response.Headers.CacheControl!.ToString());
-        Assert.All(["app-secret", "refresh-secret", "access-secret", "auth-code"], s => Assert.DoesNotContain(s, location.OriginalString));
-        var result = HttpUtility.ParseQueryString(location.OriginalString.Split('?')[1]);
-        return (result["oauth"]!, result["email"], response);
+        Assert.All(["app-secret", "refresh-secret", "access-secret", "auth-code"], s => Assert.DoesNotContain(s, page));
+        return (StatusOf(page), page.Contains("candidate@example.com") ? "candidate@example.com" : null, response);
     }
+
+    private static string StatusOf(string page) => OAuthHandler.ResultMessages.Single(m => page.Contains(m.Value)).Key;
 
     [Theory]
     [InlineData("google")]
@@ -171,7 +172,7 @@ public class OAuthTests
 
         handler.Providers.Remove("google");
         foreach (var provider in new[] { "unknown", "google" })
-            Assert.Contains("oauth=unavailable", (await app.Client.GetAsync($"/api/v1/oauth/{provider}/start")).Headers.Location!.OriginalString);
+            Assert.Equal("unavailable", StatusOf(await app.Client.GetStringAsync($"/api/v1/oauth/{provider}/start")));
     }
 
     [Theory]

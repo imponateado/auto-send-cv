@@ -1,0 +1,150 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AutoSendCv.Desktop.App"
+             Name="AutoSendCv"
+             RequestedThemeVariant="Default">
+
+  <!-- Visual do macOS (Human Interface Guidelines) sobre o tema Fluent. Vermelho e verde são os de alto contraste. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+      <x:Double x:Key="ControlContentThemeFontSize">13</x:Double>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowBackground" Color="#F2F2F7" />
+          <SolidColorBrush x:Key="SidebarBackground" Color="#EBEBF0" />
+          <SolidColorBrush x:Key="CardBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Separator" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#C6C6C8" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#F2F2F4" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#D8D8DD" />
+          <SolidColorBrush x:Key="SidebarHover" Color="#D8D8DD" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#C7C7CC" />
+          <SolidColorBrush x:Key="Destructive" Color="#D70015" />
+          <SolidColorBrush x:Key="Success" Color="#1A7030" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBackground" Color="#1C1C1E" />
+          <SolidColorBrush x:Key="SidebarBackground" Color="#28282A" />
+          <SolidColorBrush x:Key="CardBackground" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="TextControlBackground" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="ComboBoxBackground" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#2C2C2E" />
+          <SolidColorBrush x:Key="Separator" Color="#48484A" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#48484A" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#48484A" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#48484A" />
+          <SolidColorBrush x:Key="TextControlBorderBrush" Color="#48484A" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#48484A" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#48484A" />
+          <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#48484A" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#323234" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#3A3A3C" />
+          <SolidColorBrush x:Key="SidebarHover" Color="#3A3A3C" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#48484A" />
+          <SolidColorBrush x:Key="Destructive" Color="#FF6961" />
+          <SolidColorBrush x:Key="Success" Color="#30DB5B" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0071E3" />
+        <ColorPaletteResources x:Key="Dark" Accent="#0071E3" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector=":is(Window)">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+    </Style>
+
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Opacity" Value="0.75" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.status">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource Destructive}" />
+    </Style>
+    <Style Selector="TextBlock.success">
+      <Setter Property="Foreground" Value="{DynamicResource Success}" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="12,5" />
+    </Style>
+    <Style Selector="Button.danger:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource Destructive}" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Separator}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="BorderBrush" Value="{DynamicResource Separator}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="0,8" />
+    </Style>
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="{DynamicResource CardBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Separator}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+
+    <!-- Barra lateral: a linha selecionada é preenchida, sem o traço do Fluent. -->
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Margin" Value="10,1" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+    </Style>
+    <Style Selector="TabItem /template/ Border#PART_SelectedPipe">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TabItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource SidebarHover}" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="TabItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+      <Setter Property="TextElement.Foreground" Value="White" />
+    </Style>
+  </Application.Styles>
+</Application>

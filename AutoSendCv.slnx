@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="src/AutoSendCv/AutoSendCv.csproj" />
+  <Project Path="src/AutoSendCv.Desktop/AutoSendCv.Desktop.csproj" />
   <Project Path="tests/AutoSendCv.Tests/AutoSendCv.Tests.csproj" />
 </Solution>

@@ -3,7 +3,7 @@ using AutoSendCv.Prompt;
 namespace AutoSendCv.Handlers;
 
 /// <summary>
-/// Expõe o MatchPrompt.MD para a aba de edição do painel. O arquivo continua sendo a fonte da verdade: o que
+/// Expõe o MatchPrompt.MD para a aba de edição do app. O arquivo continua sendo a fonte da verdade: o que
 /// for salvo pelo bloco de notas aparece no próximo GET.
 /// </summary>
 public class PromptHandler
@@ -34,7 +34,7 @@ public class PromptHandler
         return Http.Try($"Failed to write {MatchPrompt.MatchFile}", () =>
         {
             MatchPrompt.SaveMatch(content);
-            Log.Print($"[PromptHandler] {MatchPrompt.MatchFile} atualizado pelo painel.");
+            Log.Print($"[PromptHandler] {MatchPrompt.MatchFile} atualizado pelo app.");
             return Results.Ok(Payload());
         });
     }

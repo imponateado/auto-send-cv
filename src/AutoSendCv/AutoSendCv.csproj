@@ -21,7 +21,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="AutoSendCv.Tests" />
-    <EmbeddedResource Include="frontend/*" LogicalName="frontend.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Prompt/MatchPrompt.default.md" LogicalName="MatchPrompt.default.md" />
   </ItemGroup>
 

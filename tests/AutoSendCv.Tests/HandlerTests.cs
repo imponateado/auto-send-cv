@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using AutoSendCv.Handlers;
 using AutoSendCv.Infra.Db;
+using AutoSendCv.Infra.OpenAi;
 using AutoSendCv.Prompt;
 using AutoSendCv.Services;
 using Microsoft.AspNetCore.Builder;
@@ -55,7 +56,7 @@ public class HandlerTests : IDisposable
     }
 
     [Fact]
-    public async Task Cors_preflight_and_embedded_pages()
+    public async Task Cors_preflight_and_swagger()
     {
         await using var app = new TestApp(new ProcessorHandler(new FakeOrchestrator()).MapRoutes);
         var preflight = await app.Client.SendAsync(new(HttpMethod.Options, "/api/v1/vacancies"));
@@ -63,9 +64,6 @@ public class HandlerTests : IDisposable
         Assert.Equal("*", preflight.Headers.GetValues("Access-Control-Allow-Origin").Single());
         Assert.True(preflight.Headers.Contains("Access-Control-Allow-Methods"));
 
-        Assert.Contains("<html", await app.Client.GetStringAsync("/"));
-        Assert.Contains("apiBase", await app.Client.GetStringAsync("/app.js"));
-        Assert.Contains("{", await app.Client.GetStringAsync("/styles.css"));
         Assert.Contains("swagger-ui", await app.Client.GetStringAsync("/swagger/index.html"));
         Assert.NotNull(JsonNode.Parse(await app.Client.GetStringAsync("/swagger/doc.json"))!["paths"]!["/api/v1/match"]);
     }
@@ -183,5 +181,36 @@ public class HandlerTests : IDisposable
         await JsonAsync(await app.Client.PutAsJsonAsync("/api/v1/match-prompt", new { content = "{curiculo}" }), HttpStatusCode.BadRequest);
         await JsonAsync(await app.Client.PutAsync("/api/v1/match-prompt", Body("{")), HttpStatusCode.BadRequest);
         Assert.Equal("Só remoto. {curriculo} {vagas}", File.ReadAllText(MatchPrompt.MatchFile));
+    }
+
+    [Fact]
+    public async Task Llm_test_probes_each_provider_separately()
+    {
+        using var primaryApi = new FakeApi((401, "chave inválida"), (401, "chave inválida"));
+        using var fallbackApi = new FakeApi(FakeApi.Chat("OK"), FakeApi.Chat("OK"));
+        var primary = new OpenAiClient(new(primaryApi.Url, "m", "segredo-primario"));
+        var fallback = new OpenAiClient(new(fallbackApi.Url, "m2", "segredo-fallback"));
+        await using var app = new TestApp(new LlmHandler(primary, fallback).MapRoutes);
+
+        var response = await app.Client.PostAsync("/api/v1/llm/test", null);
+        Assert.DoesNotContain("segredo", await response.Content.ReadAsStringAsync());
+        var result = await JsonAsync(response);
+        Assert.False((bool)result["primary"]!["text"]!["ok"]!);
+        Assert.Contains("401", (string?)result["primary"]!["text"]!["error"]);
+        Assert.False((bool)result["primary"]!["vision"]!["ok"]!);
+        Assert.True((bool)result["fallback"]!["text"]!["ok"]!);
+        Assert.True((bool)result["fallback"]!["vision"]!["ok"]!);
+        Assert.Equal("m2", (string?)result["fallback"]!["model"]);
+    }
+
+    [Fact]
+    public async Task Llm_test_without_providers_reports_not_configured()
+    {
+        await using var app = new TestApp(new LlmHandler(null, null).MapRoutes);
+        var result = await JsonAsync(await app.Client.PostAsync("/api/v1/llm/test", null));
+        Assert.False((bool)result["primary"]!["configured"]!);
+        Assert.False((bool)result["fallback"]!["configured"]!);
+        Assert.Null(result["primary"]!["text"]);
+        Assert.Null(result["fallback"]!["vision"]);
     }
 }

@@ -1,6 +1,6 @@
 # AutoSendCv: port em .NET da API de match automático de vagas
 
-Port para .NET 10 do `auto-send-cv-golang`. Monitora grupos de WhatsApp, indexa cada mensagem como vaga e compara com o currículo salvo. Quando a LLM confirma o match, dispara a candidatura por e-mail ou WhatsApp. O painel, as rotas, o `.env` e o formato dos bancos são os mesmos da versão em Go.
+Port para .NET 10 do `auto-send-cv-golang`. Monitora grupos de WhatsApp, indexa cada mensagem como vaga e compara com o currículo salvo. Quando a LLM confirma o match, dispara a candidatura por e-mail ou WhatsApp. As rotas, o `.env` e o formato dos bancos são os mesmos da versão em Go. A interface é um app de desktop em [Avalonia](https://avaloniaui.net) para Windows, macOS e Linux.
 
 ## Rodar
 
@@ -15,12 +15,15 @@ Precisa de:
 
 ```bash
 cp .env.example .env   # preencha as chaves
-dotnet run --project src/AutoSendCv
+dotnet run --project src/AutoSendCv           # servidor
+dotnet run --project src/AutoSendCv.Desktop   # app, em outro terminal
 ```
 
 **Windows:** dois cliques em `dois cliques aqui.cmd`. Se faltar o .NET SDK ou o Go, ele baixa versões portáteis em `.tools\`.
 
-Abra `http://localhost:8080` (a porta vem de `PORT`). A documentação das rotas fica em `/swagger`.
+O servidor escuta em `http://localhost:8080` (a porta vem de `PORT`) e documenta as rotas em `/swagger`. O app se conecta nesse endereço; para outro, mude o campo **Servidor** ou passe a URL como argumento. Fechar o app não para o servidor nem o monitoramento dos grupos.
+
+Para gerar o app de um sistema sem precisar do .NET instalado nele: `dotnet publish src/AutoSendCv.Desktop -c Release -r <rid> --self-contained`, com `win-x64`, `osx-arm64` ou `linux-x64`.
 
 O `.env`, o `db/`, o `MatchPrompt.MD` e os `log_<timestamp>.txt` ficam no diretório de trabalho: a raiz do repositório com `dotnet run`, ou a pasta de onde você chamar o executável publicado.
 
@@ -35,6 +38,8 @@ Pare a versão em Go e copie `.env`, `db/` e `MatchPrompt.MD` para a raiz deste 
 Preencha no `.env` `OPENAI_API_HOST`, `OPENAI_API_MODEL` e `OPENAI_API_KEY`. O host é a URL base, até antes de `/chat/completions`; o `.env.example` traz a de vários provedores. O modelo precisa ler imagens, ou então defina um que leia em `OPENAI_API_VISION_MODEL`.
 
 `OPENAI_FALLBACK_API_*` tem os mesmos campos e é opcional. Cada provedor é tentado até 3 vezes em falha de rede ou erro 5xx. Em 429 ou timeout (`OPENAI_API_TIMEOUT_SECONDS`, 120 s), o primeiro passa direto para o fallback.
+
+A aba **LLM** do app (ou `POST /api/v1/llm/test`) testa os dois provedores separadamente — uma chamada de texto e uma de visão em cada, sem retry e com prazo de 30 s por chamada — e mostra latência e erro por provedor.
 
 `GEMINI_*`, `DEEPSEEK_*` e `LLM_PROVIDER` não são mais lidos. Um `.env` antigo precisa ser convertido.
 
@@ -55,7 +60,7 @@ Não existe biblioteca .NET confiável para o protocolo do WhatsApp Web. O proto
 | `src/AutoSendCv/Handlers` | Rotas HTTP, middlewares e OAuth |
 | `src/AutoSendCv/Infra` | SQLite, LLM, Ollama, e-mail, PDF e WhatsApp |
 | `src/AutoSendCv/Prompt` | `MatchPrompt.MD` |
-| `src/AutoSendCv/frontend` | Painel, embutido na dll |
+| `src/AutoSendCv.Desktop` | App de desktop (Avalonia), cliente das rotas HTTP |
 | `whatsapp-bridge` | Ponte do WhatsApp em Go |
 | `tests/AutoSendCv.Tests` | Testes: `dotnet test` |
 

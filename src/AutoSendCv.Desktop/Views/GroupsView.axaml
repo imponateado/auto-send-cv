@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.GroupsView"
+             xmlns:views="using:AutoSendCv.Desktop.Views">
+  <DockPanel Margin="8">
+
+    <Border x:Name="BufferCard" DockPanel.Dock="Bottom" Classes="card" Margin="0,12,0,0">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="title">Mensagens pendentes</TextBlock>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Click="Flush">Processar agora</Button>
+          <Button Click="ShowBuffer">Ver status</Button>
+        </StackPanel>
+        <TextBlock x:Name="BufferStatus" Classes="status" />
+      </StackPanel>
+    </Border>
+
+    <DockPanel x:Name="GroupsArea">
+      <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Label Target="Phone" VerticalAlignment="Center">Número</Label>
+          <ComboBox x:Name="Phone" MinWidth="200" SelectionChanged="PhoneChanged" />
+          <TextBlock x:Name="PhoneStatus" Classes="status" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="accent" Click="Save">Salvar seleção</Button>
+          <Button Click="Refresh">Recarregar</Button>
+          <Button Classes="danger" Click="UnwatchAll">Parar de monitorar tudo</Button>
+        </StackPanel>
+        <TextBlock x:Name="Status" Classes="status" />
+      </StackPanel>
+      <ScrollViewer>
+        <ItemsControl x:Name="List">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="views:GroupChoice">
+              <CheckBox Content="{Binding Name}" IsChecked="{Binding Watched}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+
+  </DockPanel>
+</UserControl>

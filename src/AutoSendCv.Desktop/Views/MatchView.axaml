@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.MatchView">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="16">
+
+      <Border x:Name="MatchCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Match de currículo</TextBlock>
+          <TextBlock Classes="hint">Compara o PDF com as vagas e já envia as candidaturas das que combinarem.</TextBlock>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Click="PickMatchFile">Escolher PDF...</Button>
+            <TextBlock x:Name="MatchFile" VerticalAlignment="Center">Nenhum arquivo</TextBlock>
+          </StackPanel>
+          <Label Target="MatchEmail">E-mail do candidato (opcional)</Label>
+          <TextBox x:Name="MatchEmail" PlaceholderText="candidato@email.com" />
+          <Label Target="MatchPhone">Telefone do candidato (opcional)</Label>
+          <TextBox x:Name="MatchPhone" PlaceholderText="5511999999999" />
+          <Button Classes="accent" Click="RunMatch">Executar match</Button>
+          <TextBlock x:Name="MatchStatus" Classes="status" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="CandidateCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Currículo salvo (match automático)</TextBlock>
+          <TextBlock Classes="hint">Salve o currículo uma vez e o match roda sozinho a cada lote de vagas novas. Vaga já candidatada nunca é disparada de novo.</TextBlock>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Click="PickCandidateFile">Escolher PDF...</Button>
+            <TextBlock x:Name="CandidateFile" VerticalAlignment="Center">Nenhum arquivo</TextBlock>
+          </StackPanel>
+          <Label Target="CandidateEmail">E-mail do candidato</Label>
+          <TextBox x:Name="CandidateEmail" PlaceholderText="candidato@email.com" />
+          <Label Target="CandidatePhone">Telefone do candidato</Label>
+          <TextBox x:Name="CandidatePhone" PlaceholderText="5511999999999" />
+          <CheckBox x:Name="CandidateActive" IsChecked="True">Match automático ativo</CheckBox>
+          <Button Classes="accent" Click="SaveCandidate">Salvar currículo</Button>
+          <TextBlock x:Name="CandidateStatus" Classes="status" />
+          <ItemsControl x:Name="Candidates">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="api:Candidate">
+                <Border Classes="row">
+                  <Grid ColumnDefinitions="*,*,Auto,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Id}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding Phone}" VerticalAlignment="Center" />
+                    <CheckBox Grid.Column="2" IsChecked="{Binding Active, Mode=OneWay}" IsEnabled="False">Automático</CheckBox>
+                    <Button Grid.Column="3" Classes="danger" Click="DeleteCandidate">Deletar</Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="MessageCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Mensagem de candidatura</TextBlock>
+          <TextBlock Classes="hint">Texto enviado ao recrutador (e-mail e WhatsApp), por currículo salvo. Vazio usa o texto padrão.</TextBlock>
+          <Label Target="Profile">Currículo salvo</Label>
+          <ComboBox x:Name="Profile" HorizontalAlignment="Stretch" SelectionChanged="ProfileChanged">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="api:Candidate">
+                <TextBlock Text="{Binding Id}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Label Target="CandidateName">Nome da pessoa candidata</Label>
+          <TextBox x:Name="CandidateName" TextChanged="MessageChanged" />
+          <Label Target="CandidateContact">Contato dela (telefone ou e-mail)</Label>
+          <TextBox x:Name="CandidateContact" TextChanged="MessageChanged" />
+          <Label Target="MessageText">Texto</Label>
+          <TextBox x:Name="MessageText" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="120" MaxLength="1000" TextChanged="MessageChanged" />
+          <TextBlock x:Name="Variables" Classes="hint" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Click="SaveMessage">Salvar mensagem</Button>
+            <Button Click="DefaultMessageText">Restaurar padrão</Button>
+          </StackPanel>
+          <TextBlock x:Name="MessageStatus" Classes="status" />
+          <TextBlock FontWeight="SemiBold">Pré-visualização</TextBlock>
+          <TextBlock x:Name="Preview" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="HistoryCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Histórico de matches</TextBlock>
+          <TextBlock Classes="hint">Fica só na memória do servidor. O status muda conforme os envios acontecem: atualize para acompanhar.</TextBlock>
+          <Button Click="RefreshHistory">Atualizar</Button>
+          <TextBlock x:Name="HistoryStatus" Classes="status" />
+          <ItemsControl x:Name="History">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="api:MatchRecord">
+                <Expander Header="{Binding Title}" HorizontalAlignment="Stretch" Margin="0,0,0,8">
+                  <StackPanel Spacing="8">
+                    <ItemsControl ItemsSource="{Binding Result.Matches}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="api:Match">
+                          <Border Classes="row">
+                            <StackPanel>
+                              <TextBlock Text="{Binding Role}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock TextWrapping="Wrap">
+                                <Run Text="{Binding ContactType}" /><Run Text=": " /><Run Text="{Binding ContactTarget}" />
+                              </TextBlock>
+                              <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+                              <TextBlock Classes="hint" Text="{Binding Reason}" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="danger" Click="DeleteMatch">Deletar do histórico</Button>
+                  </StackPanel>
+                </Expander>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

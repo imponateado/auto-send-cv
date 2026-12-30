@@ -2,7 +2,7 @@
   MatchPrompt.MD: prompt enviado à IA para decidir quais vagas combinam com o currículo.
 
   - Este arquivo é lido a cada match: salvou, já vale. Não precisa reiniciar a API.
-  - Pode editar aqui (bloco de notas) ou na aba "Prompt de Match" do painel.
+  - Pode editar aqui (bloco de notas) ou na aba "Prompt" do app.
   - Variáveis: {curriculo} vira o texto do currículo e {vagas} a lista numerada de vagas.
     Se faltar alguma, ela é acrescentada no fim automaticamente.
   - Comentários HTML como este bloco não são enviados à IA.

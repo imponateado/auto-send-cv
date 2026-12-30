@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -9,6 +10,12 @@ namespace AutoSendCv.Infra.OpenAi;
 
 /// <summary>Host é a URL base, até antes de /chat/completions. VisionModel vazio usa Model; Temperature null não é enviada.</summary>
 public record OpenAiOptions(string Host, string Model, string Key = "", string VisionModel = "", double? Temperature = null, int TimeoutSeconds = 120);
+
+/// <summary>Resultado de uma chamada do teste: latência e, em falha, a mensagem de erro.</summary>
+public record LlmCheck(bool Ok, long LatencyMs, string Error = "");
+
+/// <summary>Teste de um provedor: uma chamada de texto e uma de visão, com os modelos efetivamente usados.</summary>
+public record LlmProbe(string Model, string VisionModel, LlmCheck Text, LlmCheck Vision);
 
 /// <summary>Qualquer API compatível com o chat completions da OpenAI.</summary>
 public class OpenAiClient(OpenAiOptions options) : ILlmService
@@ -41,6 +48,46 @@ public class OpenAiClient(OpenAiOptions options) : ILlmService
 
     public Task<List<float[]>> GetEmbeddingsAsync(IReadOnlyList<string> texts, CancellationToken ct) =>
         throw new NotSupportedException("os embeddings vêm do Ollama, não da API de chat");
+
+    // PNG 160x60 com a palavra "OK", gerado uma vez com ImageMagick; o teste de visão pede a transcrição.
+    private const string ProbeImageB64 = "iVBORw0KGgoAAAANSUhEUgAAAKAAAAA8CAAAAADEAO7JAAACnklEQVRo3u2ZTWgTURDH56lNNaXYVolrxBaJCLXgRcQiCra1qFhQT17Eg4hUpLSHqqgo+IUfIOqloCCI9OCl1CKCFxG9VDC0olgURUVjGpuWQItpMbHPw8wmb7PrwQ2OOcy7zJv/bDK/sG/fzMsqDaU95oAACqAACqAACqAACqAAlihgqq+jMVIVsBq2Xxw028pxpZRSapftv7FQaEn7yaL9jlhX0Pia+ruZXCSJ0k5yXy5Gf2vaTxrfgPcqCn7p+pg3YLQG3bYZzQl4wn0vQlEvwMGF6O3+qTkBb+awKqx59nTZqBvwWSU6ezKaE3CojOjOftI6+2QHEW5yAT6mhbA3q1kB2zDtkhHyLxPhwwLARwtwuv+XZgUcJp6nOWUfCo1OwAflOGuf1byAp2jd55VRWohxE7CPFkKn1syAGzDxgPum9xqAYYI+Ugyf9lNJ9Au0Gw2N5s8NKZ4FAICTV9hLXSoDAABWjaE1oBlzXXzmPH8tHkdTbWrVjlB+LO/8D83CDJqAqQUcofz4uiXFD0i3dsrUJh0hY0RbJtgBqTtJzJpPhCMEAAC0CQ43J7kB54cBACD91tCG0EQMaVsX2ldNY9wNaxOa+8bOM4C22bzsWjc1rJsTRRD62Tzv4Edr8x1oPyqVGWctPk5JVsV4K8mPEOY9bAuJWrNoGN3MaSJc+YW3m7GLw6Ep7L7q0Q1+d/WD5+jKFZ9ZAafX2Q/0geu3L7TOJa/Ho6O+RLG6j6wd9belHsv5oOeZ5KpdU96znkk+rHHxHc16n+puUDz8jvVUl64od+BF+v907NQ9CgVrhBNQ6/ix1TZdsLXXOHQUAupbRBh6/fdZVFFvmpLR5MR01aK6tWX/7K8PJa/CBFAABVAABVAABVAABbCUx28AwLhsxqig2AAAAABJRU5ErkJggg==";
+    private const int ProbeTimeoutSeconds = 30;
+
+    /// <summary>
+    /// Teste interativo do app: um chat mínimo e o OCR da imagem de teste, uma tentativa cada, com prazo
+    /// curto — sem o retry nem os 120 s da produção. A visão é testada mesmo se o texto falhar.
+    /// </summary>
+    public async Task<LlmProbe> ProbeAsync(CancellationToken ct)
+    {
+        var text = await CheckAsync(token => ChatAsync(options.Model, new()
+        {
+            ["messages"] = new[] { new { role = "user", content = "Responda apenas: OK" } },
+        }, token), ct);
+        var vision = await CheckAsync(token => OcrImageAsync(ProbeImageB64, "image/png",
+            "Transcreva o texto desta imagem. Responda apenas com o texto.", token), ct);
+        return new(options.Model, options.VisionModel != "" ? options.VisionModel : options.Model, text, vision);
+    }
+
+    /// <summary>Uma tentativa com prazo curto; o erro vira resultado, não exceção. Só o cancelamento do chamador passa.</summary>
+    private static async Task<LlmCheck> CheckAsync(Func<CancellationToken, Task<string>> call, CancellationToken ct)
+    {
+        var clock = Stopwatch.StartNew();
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(ProbeTimeoutSeconds));
+            await call(timeout.Token);
+            return new(true, clock.ElapsedMilliseconds);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return new(false, clock.ElapsedMilliseconds, $"tempo esgotado ({ProbeTimeoutSeconds} s)");
+        }
+        catch (Exception e) when (!ct.IsCancellationRequested)
+        {
+            return new(false, clock.ElapsedMilliseconds, e.Message);
+        }
+    }
 
     /// <summary>
     /// Imagem vai para o OCR com visão; PDF e texto puro ficam no parser local, exceto PDF sem camada de

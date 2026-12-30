@@ -43,7 +43,8 @@ static OpenAiClient? LlmFromEnv(string prefix)
 }
 var primary = LlmFromEnv("OPENAI_API");
 if (primary is null) Log.Print("ATENÇÃO: OPENAI_API_HOST não está no .env. O match e a leitura de imagens vão falhar.");
-var llm = new FallbackLlmService(primary ?? new OpenAiClient(new("", "")), LlmFromEnv("OPENAI_FALLBACK_API"));
+var fallback = LlmFromEnv("OPENAI_FALLBACK_API");
+var llm = new FallbackLlmService(primary ?? new OpenAiClient(new("", "")), fallback);
 
 var orchestrator = new Orchestrator(llm, new OllamaClient(Env("OLLAMA_API_URL"), Env("OLLAMA_MODEL")),
     new VacancyStore(db), credentials, candidates, whatsApp);
@@ -58,6 +59,7 @@ var app = WebApp.Build(args, $"http://*:{config.Port}", routes =>
     new GroupWatchHandler(watcher).MapRoutes(routes);
     new OAuthHandler(credentials, config.OAuth).MapRoutes(routes);
     new PromptHandler().MapRoutes(routes);
+    new LlmHandler(primary, fallback).MapRoutes(routes);
 });
 
 // Sem a ponte o monitoramento para em silêncio: melhor cair e deixar isso visível.

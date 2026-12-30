@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.Tabs"
+             xmlns:views="using:AutoSendCv.Desktop.Views">
+  <TabControl TabStripPlacement="Left" Padding="12">
+    <TabControl.ItemsPanel>
+      <ItemsPanelTemplate>
+        <StackPanel Width="190" Background="{DynamicResource SidebarBackground}" />
+      </ItemsPanelTemplate>
+    </TabControl.ItemsPanel>
+    <TabItem Header="Vagas" Margin="10,10,10,1"><views:VacanciesView /></TabItem>
+    <TabItem Header="Match"><views:MatchView /></TabItem>
+    <TabItem Header="Contas de e-mail"><views:AccountsView /></TabItem>
+    <TabItem Header="WhatsApp"><views:WhatsAppView /></TabItem>
+    <TabItem Header="Grupos"><views:GroupsView /></TabItem>
+    <TabItem Header="Prompt"><views:PromptView x:Name="Prompt" /></TabItem>
+    <TabItem Header="LLM"><views:LlmView /></TabItem>
+  </TabControl>
+</UserControl>

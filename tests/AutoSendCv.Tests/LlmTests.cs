@@ -127,6 +127,53 @@ public class LlmTests
     }
 
     [Fact]
+    public async Task Probe_checks_text_and_vision()
+    {
+        using var api = new FakeApi(FakeApi.Chat("OK"), FakeApi.Chat("OK"));
+        var probe = await new OpenAiClient(new(api.Url, "texto", VisionModel: "visao")).ProbeAsync(default);
+
+        Assert.True(probe.Text.Ok);
+        Assert.True(probe.Vision.Ok);
+        Assert.Equal(("texto", "visao"), (probe.Model, probe.VisionModel));
+        Assert.Equal(["texto", "visao"], api.Requests.Select(r => (string?)r.Body["model"]));
+        Assert.StartsWith("data:image/png;base64,", (string?)api.Requests[1].Body["messages"]![0]!["content"]![1]!["image_url"]!["url"]);
+    }
+
+    [Fact]
+    public async Task Probe_without_vision_model_uses_the_text_model()
+    {
+        using var api = new FakeApi(FakeApi.Chat("OK"), FakeApi.Chat("OK"));
+        var probe = await Client(api).ProbeAsync(default);
+        Assert.Equal(("m", "m"), (probe.Model, probe.VisionModel));
+    }
+
+    [Fact]
+    public async Task Probe_reports_each_failure_separately()
+    {
+        using var api = new FakeApi(FakeApi.Chat("OK"), (401, "chave inválida"));
+        var probe = await Client(api).ProbeAsync(default);
+        Assert.True(probe.Text.Ok);
+        Assert.False(probe.Vision.Ok);
+        Assert.Contains("401", probe.Vision.Error);
+    }
+
+    [Fact]
+    public async Task Probe_without_configuration_fails_without_calling()
+    {
+        using var api = new FakeApi();
+        var probe = await new OpenAiClient(new("", "")).ProbeAsync(default);
+        Assert.False(probe.Text.Ok);
+        Assert.False(probe.Vision.Ok);
+        Assert.Contains("OPENAI_API_HOST", probe.Text.Error);
+        Assert.Empty(api.Requests);
+    }
+
+    [Fact]
+    public async Task Probe_cancelled_token_stops() =>
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new OpenAiClient(new("http://localhost", "m")).ProbeAsync(new CancellationToken(true)));
+
+    [Fact]
     public async Task Ollama_embeds_in_order()
     {
         using var api = new FakeApi((200, """{"embeddings":[[1,0.5],[0,1]]}"""));

@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.WhatsAppView">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="16">
+
+      <Border x:Name="ListCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Números conectados</TextBlock>
+          <Button Click="Refresh">Atualizar</Button>
+          <TextBlock x:Name="Status" Classes="status" />
+          <ItemsControl x:Name="List">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="api:WhatsAppConnection">
+                <Border Classes="row">
+                  <Grid ColumnDefinitions="150,130,*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Phone}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Jid}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="3" Classes="danger" Click="Disconnect">Desconectar</Button>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="QrCard" Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="title">Conectar número</TextBlock>
+          <Label Target="Phone">Telefone</Label>
+          <TextBox x:Name="Phone" PlaceholderText="5511999999999" />
+          <Button Classes="accent" Click="ShowQr">Gerar QR Code</Button>
+          <TextBlock x:Name="QrStatus" Classes="status" />
+          <Image x:Name="Qr" Width="280" Height="280" HorizontalAlignment="Left" IsVisible="False" AutomationProperties.Name="QR Code do WhatsApp" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

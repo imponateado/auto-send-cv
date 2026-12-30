@@ -5,14 +5,14 @@ namespace AutoSendCv.Prompt;
 
 /// <summary>
 /// O prompt de matching em um arquivo editável (MatchPrompt.MD), lido a cada chamada, para que dê para
-/// ajustar o critério da IA pelo bloco de notas ou pelo painel sem recompilar nem reiniciar.
+/// ajustar o critério da IA pelo bloco de notas ou pelo app sem recompilar nem reiniciar.
 /// </summary>
 public static partial class MatchPrompt
 {
     /// <summary>Relativo ao diretório de trabalho (o mesmo do .env e do db/). Os testes o apontam a um temporário.</summary>
     public static string MatchFile { get; set; } = "MatchPrompt.MD";
 
-    /// <summary>Usado quando o arquivo não existe ou está vazio, e em "Restaurar padrão" no painel.</summary>
+    /// <summary>Usado quando o arquivo não existe ou está vazio, e em "Restaurar padrão" no app.</summary>
     public static readonly string DefaultMatch = ReadDefault();
 
     public static readonly string[] MatchVars = ["{curriculo}", "{vagas}"];

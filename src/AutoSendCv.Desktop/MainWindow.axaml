@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:api="using:AutoSendCv.Desktop"
+        x:Class="AutoSendCv.Desktop.MainWindow"
+        Title="AutoSendCv" Width="980" Height="760" MinWidth="720" MinHeight="480">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource SidebarBackground}" BorderBrush="{DynamicResource Separator}" BorderThickness="0,0,0,1" Padding="16,8">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Label Target="ServerBox" VerticalAlignment="Center">Servidor</Label>
+        <TextBox x:Name="ServerBox" Width="260" KeyDown="ServerKeyDown" LostFocus="ServerLostFocus" />
+        <TextBlock x:Name="ServerStatus" Classes="status" Width="110" VerticalAlignment="Center" />
+      </StackPanel>
+    </Border>
+    <ContentControl x:Name="Body" />
+  </DockPanel>
+</Window>

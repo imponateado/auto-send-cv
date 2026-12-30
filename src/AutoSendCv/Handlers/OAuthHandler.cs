@@ -73,7 +73,7 @@ public class OAuthHandler
     {
         var group = app.MapGroup("/api/v1/oauth/{provider}").WithTags("Credenciais");
         group.MapGet("/start", Start).WithSummary("Inicia a conexão com google ou microsoft por redirecionamento");
-        group.MapGet("/callback", Callback).WithSummary("Recebe a autorização, salva a conta e volta ao painel");
+        group.MapGet("/callback", Callback).WithSummary("Recebe a autorização, salva a conta e mostra o resultado");
     }
 
     internal Provider? ConfiguredProvider(string name) =>
@@ -101,24 +101,49 @@ public class OAuthHandler
         response.StatusCode = StatusCodes.Status303SeeOther;
     }
 
-    /// <summary>Volta ao painel. O resultado vai no fragmento, que não chega aos logs de acesso.</summary>
-    private void Result(HttpResponse response, string status, string email = "")
+    internal static readonly Dictionary<string, string> ResultMessages = new()
     {
-        var query = new QueryBuilder { { "oauth", status } };
-        if (email != "") query.Add("email", email);
-        Redirect(response, $"{_baseUrl}/#credenciais{query}");
+        ["connected"] = "Conta conectada com sucesso.",
+        ["unavailable"] = "A conexão com este provedor ainda não está configurada no .env do servidor.",
+        ["busy"] = "Há muitas conexões em andamento. Tente novamente em alguns minutos.",
+        ["invalid_state"] = "A conexão expirou ou foi iniciada em outro navegador. Clique no provedor para tentar novamente.",
+        ["cancelled"] = "Conexão cancelada. Você pode tentar novamente quando quiser.",
+        ["provider_error"] = "Não foi possível concluir a autorização com o provedor. Tente novamente.",
+        ["missing_permission"] = "Para conectar a conta, autorize o envio de e-mails na tela do provedor.",
+        ["missing_refresh_token"] = "O provedor não permitiu manter a conexão. Conecte novamente e autorize o acesso solicitado.",
+        ["profile_error"] = "Não foi possível identificar o e-mail da conta autorizada. Tente conectar outra conta.",
+        ["save_error"] = "Não foi possível salvar a conexão. Tente novamente.",
+    };
+
+    /// <summary>A autorização roda no navegador, fora do app: termina numa página que diz o que aconteceu.</summary>
+    private static Task Result(HttpResponse response, string status, string email = "")
+    {
+        response.Headers.CacheControl = "no-store";
+        response.Headers["Referrer-Policy"] = "no-referrer";
+        response.ContentType = "text/html; charset=utf-8";
+        return response.WriteAsync($"""
+            <!DOCTYPE html>
+            <html lang="pt-BR">
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>AutoSendCv</title></head>
+            <body style="font-family: sans-serif; margin: 3rem">
+            <h1>{ResultMessages[status]}</h1>
+            <p>{WebUtility.HtmlEncode(email)}</p>
+            <p>Pode fechar esta página e voltar ao AutoSendCv.</p>
+            </body>
+            </html>
+            """);
     }
 
-    private void Start(string provider, HttpContext context)
+    private async Task Start(string provider, HttpContext context)
     {
         if (ConfiguredProvider(provider) is not { } p)
         {
-            Result(context.Response, "unavailable");
+            await Result(context.Response, "unavailable");
             return;
         }
 
-        // Começa no host configurado, para o callback receber o mesmo cookie mesmo que o painel tenha sido
-        // aberto por outro nome local.
+        // Começa no host configurado, para o callback receber o mesmo cookie mesmo que o app use
+        // outro nome local.
         var host = _baseUrl[(_baseUrl.IndexOf("://") + 3)..];
         if (!string.Equals(context.Request.Host.Value, host, StringComparison.OrdinalIgnoreCase))
         {
@@ -128,15 +153,17 @@ public class OAuthHandler
 
         var (state, browser, verifier) = (RandomToken(), RandomToken(), RandomToken());
         var now = _time.GetUtcNow();
+        bool busy;
         lock (_pending)
         {
             foreach (var key in _pending.Where(a => a.Value.Expires <= now).Select(a => a.Key).ToList()) _pending.Remove(key);
-            if (_pending.Count >= MaxPending)
-            {
-                Result(context.Response, "busy");
-                return;
-            }
-            _pending[state] = new Attempt(provider, browser, verifier, now + Lifetime);
+            busy = _pending.Count >= MaxPending;
+            if (!busy) _pending[state] = new Attempt(provider, browser, verifier, now + Lifetime);
+        }
+        if (busy)
+        {
+            await Result(context.Response, "busy");
+            return;
         }
 
         SetCookie(context.Response, provider, browser, Lifetime);
@@ -164,18 +191,18 @@ public class OAuthHandler
         var (request, response) = (context.Request, context.Response);
         if (ConfiguredProvider(provider) is not { } p)
         {
-            Result(response, "unavailable");
+            await Result(response, "unavailable");
             return;
         }
         if (TakeAttempt(provider, request.Query["state"].ToString(), request.Cookies[CookieName(provider)]) is not { } attempt)
         {
-            Result(response, "invalid_state");
+            await Result(response, "invalid_state");
             return;
         }
         SetCookie(response, provider, "", TimeSpan.Zero);
 
         var (status, email) = await ConnectAsync(provider, p, attempt, request.Query["error"].ToString(), request.Query["code"].ToString(), ct);
-        Result(response, status, email);
+        await Result(response, status, email);
     }
 
     /// <summary>Consome a tentativa do state, se ela for deste provedor, deste navegador e estiver no prazo.</summary>
@@ -243,7 +270,7 @@ public class OAuthHandler
     private static bool HasSendScope(string scopes, string required) =>
         scopes.Split(' ').Any(s => s == required || s == "https://graph.microsoft.com/" + required);
 
-    /// <summary>Null em qualquer falha: o corpo do erro do provedor pode ter segredo e não vai para o painel.</summary>
+    /// <summary>Null em qualquer falha: o corpo do erro do provedor pode ter segredo e não vai para a página de resultado.</summary>
     private async Task<T?> RequestJsonAsync<T>(HttpRequestMessage request, JsonSerializerOptions options, CancellationToken ct) where T : class
     {
         try

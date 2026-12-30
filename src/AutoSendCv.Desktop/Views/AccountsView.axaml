@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.AccountsView">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="12">
+      <TextBlock Classes="title">Contas de e-mail</TextBlock>
+      <TextBlock Classes="hint">A autorização abre no navegador. Depois de concluir, volte para cá: a lista se atualiza sozinha. Use a mesma conta informada no currículo.</TextBlock>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Tag="google" Click="Connect">Conectar com Google</Button>
+        <Button Tag="microsoft" Click="Connect">Conectar com Microsoft</Button>
+        <Button Click="Refresh">Atualizar</Button>
+      </StackPanel>
+      <TextBlock x:Name="Status" Classes="status" />
+      <ItemsControl x:Name="List">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="api:Account">
+            <Border Classes="row">
+              <Grid ColumnDefinitions="*,120,Auto" ColumnSpacing="12">
+                <TextBlock Text="{Binding Email}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{Binding Provider}" VerticalAlignment="Center" />
+                <Button Grid.Column="2" Classes="danger" Click="Delete">Remover</Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

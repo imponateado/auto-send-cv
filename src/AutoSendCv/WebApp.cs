@@ -1,11 +1,10 @@
 using AutoSendCv.Handlers;
-using Microsoft.Extensions.FileProviders;
 
 namespace AutoSendCv;
 
 public static class WebApp
 {
-    /// <summary>Monta o servidor HTTP: middlewares, painel embutido, Swagger e as rotas de <paramref name="mapRoutes"/>.</summary>
+    /// <summary>Monta o servidor HTTP: middlewares, Swagger e as rotas de <paramref name="mapRoutes"/>.</summary>
     public static WebApplication Build(string[] args, string url, Action<IEndpointRouteBuilder> mapRoutes, Action<IWebHostBuilder>? configure = null)
     {
         var builder = WebApplication.CreateBuilder(args);
@@ -27,7 +26,6 @@ public static class WebApp
         app.Use(Http.LoggingMiddleware);
         app.Use(Http.RecoveryMiddleware);
         app.Use(Http.AssumeJsonMiddleware);
-        app.UseFileServer(new FileServerOptions { FileProvider = new EmbeddedFileProvider(typeof(WebApp).Assembly, "frontend") });
         app.UseSwaggerUI(o =>
         {
             o.RoutePrefix = "swagger";

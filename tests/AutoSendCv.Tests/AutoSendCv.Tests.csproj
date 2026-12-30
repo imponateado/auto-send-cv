@@ -17,6 +17,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <ProjectReference Include="../../src/AutoSendCv/AutoSendCv.csproj" />
+    <ProjectReference Include="../../src/AutoSendCv.Desktop/AutoSendCv.Desktop.csproj" />
     <None Include="../../test_data/*" LinkBase="test_data" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

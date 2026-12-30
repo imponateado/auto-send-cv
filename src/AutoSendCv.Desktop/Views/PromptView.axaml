@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.PromptView">
+  <DockPanel Margin="8">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <TextBlock Classes="hint">Texto que a IA recebe para decidir quais vagas combinam com o currículo. O que for salvo já vale no próximo match, sem reiniciar. O formato da resposta é acrescentado pelo sistema, e comentários &lt;!-- ... --&gt; não são enviados.</TextBlock>
+      <TextBlock x:Name="Variables" Classes="hint" />
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,8,0,0">
+      <TextBlock x:Name="Counter" Classes="hint" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Classes="accent" Click="Save">Salvar</Button>
+        <Button Click="Reload">Recarregar do arquivo</Button>
+        <Button Click="RestoreDefault">Restaurar padrão</Button>
+      </StackPanel>
+      <TextBlock x:Name="Status" Classes="status" />
+    </StackPanel>
+    <TextBox x:Name="Editor" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" VerticalContentAlignment="Top"
+             AutomationProperties.Name="Prompt de match" TextChanged="EditorChanged" />
+  </DockPanel>
+</UserControl>

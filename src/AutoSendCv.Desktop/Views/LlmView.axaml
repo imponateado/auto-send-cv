@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:api="using:AutoSendCv.Desktop"
+             x:Class="AutoSendCv.Desktop.Views.LlmView">
+  <StackPanel Margin="8" Spacing="12">
+    <TextBlock Classes="title">Testar LLM e fallback</TextBlock>
+    <TextBlock Classes="hint">Faz uma chamada mínima de texto e uma de visão em cada provedor, sem retry e com prazo de 30 s por chamada. Cada teste consome alguns tokens. Os provedores são avaliados separadamente: um fallback saudável não esconde um primário quebrado.</TextBlock>
+    <Button Classes="accent" Click="Test">Testar agora</Button>
+    <TextBlock x:Name="Status" Classes="status" />
+    <StackPanel x:Name="Results" Spacing="4" />
+  </StackPanel>
+</UserControl>
